@@ -1,0 +1,6 @@
+{
+  "jimeng_model": "ep-xxxxxxxxxxxx-xxxxx",
+  "模型名称": "Doubao-Seedream-4.0",
+  "deepseek_base_url": "https://api.deepseek.com",
+  "说明": "API Key请在.env文件中配置（ARK_API_KEY和DEEPSEEK_API_KEY）"
+}

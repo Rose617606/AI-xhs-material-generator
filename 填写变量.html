@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>小红书素材生成器</title>
+    <style>
+        :root {
+            --bg-page: #F7F4EF;
+            --bg-card: #FFFFFF;
+            --ink: #1A1A1A;
+            --muted: rgba(26,26,26,0.5);
+            --accent: #002FA7;
+            --font: "STYuanti-SC-Bold", "YouYuan", "幼圆", "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background-color: var(--bg-page);
+            color: var(--ink);
+            padding: 40px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 42px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 18px;
+            color: var(--muted);
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border: 5px solid var(--ink);
+            border-radius: 30px;
+            padding: 35px 40px;
+            margin-bottom: 30px;
+            box-shadow: 8px 8px 0 rgba(0,0,0,0.05);
+        }
+        .card-title {
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .card-title::before {
+            content: "";
+            width: 8px;
+            height: 28px;
+            background: var(--accent);
+            border-radius: 4px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            flex: 1;
+        }
+        .form-group.full {
+            flex: 100%;
+        }
+        
+        label {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--muted);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 18px;
+            font-family: var(--font);
+            border: 3px solid var(--ink);
+            border-radius: 15px;
+            background: #FAFAFA;
+            transition: all 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: #FFFFFF;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .color-preview {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 2px solid var(--ink);
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .btn {
+            flex: 1;
+            padding: 18px 30px;
+            font-size: 22px;
+            font-weight: 900;
+            font-family: var(--font);
+            border: 5px solid var(--ink);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #FFFFFF;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 6px 6px 0 rgba(0,0,0,0.1);
+        }
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--ink);
+        }
+        .btn-secondary:hover {
+            background: #F0F0F0;
+        }
+        
+        .output-box {
+            background: #1A1A1A;
+            color: #A3E4D7;
+            padding: 20px;
+            border-radius: 15px;
+            font-family: "Consolas", "Monaco", monospace;
+            font-size: 14px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            display: none;
+        }
+        .output-box.show {
+            display: block;
+        }
+        
+        .tip {
+            font-size: 14px;
+            color: var(--muted);
+            margin-top: 15px;
+        }
+        
+        /* 内容页模块 */
+        .content-page {
+            border-top: 2px dashed rgba(0,0,0,0.1);
+            padding-top: 25px;
+            margin-top: 25px;
+        }
+        .content-page:first-child {
+            border-top: none;
+            padding-top: 0;
+            margin-top: 0;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .page-num {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+            border-width: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>小红书素材生成器</h1>
+        <p class="subtitle">填写变量，一键生成封面 + 内容页PNG素材</p>
+        
+        <!-- AI写稿区域 -->
+        <div class="card" style="border-color: #002FA7;">
+            <div class="card-title" style="color: #002FA7;">AI智能写稿（DeepSeek）</div>
+            <p style="font-size: 14px; color: var(--muted); margin-bottom: 20px;">
+                输入选题，AI自动生成封面标题 + 3页内容文稿，然后自动填充到下方表单
+            </p>
+            
+            <div class="form-row">
+                <div class="form-group" style="flex: 3;">
+                    <label>选题 / 主题</label>
+                    <input type="text" id="aiTopic" placeholder="如：如何用AI提高工作效率、新手理财入门指南、职场沟通技巧..." value="">
+                </div>
+                <div class="form-group" style="flex: 1; display: flex; align-items: flex-end;">
+                    <button class="btn btn-primary" onclick="generateWithAI()" style="width: 100%; margin: 0;" id="aiBtn">
+                        AI生成文稿
+                    </button>
+                </div>
+            </div>
+            
+            <div class="ai-status" id="aiStatus" style="display: none; padding: 15px; background: #F0F7FF; border-radius: 10px; margin-top: 10px; font-size: 14px;">
+                <span id="aiStatusText">正在生成...</span>
+            </div>
+        </div>
+        
+        <!-- 封面配图变量 -->
+        <div class="card" style="border-color: #FF7700;">
+            <div class="card-title" style="color: #FF7700;">封面配图（即梦AI生成）</div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>人物轮廓</label>
+                    <input type="text" id="人物轮廓" placeholder="如：戴耳机的小伙子" value="戴着头戴式耳机的小伙子">
+                </div>
+                <div class="form-group">
+                    <label>人物动作</label>
+                    <input type="text" id="人物动作" placeholder="如：盘腿坐着" value="盘腿坐在地上发呆">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>关键词物件1</label>
+                    <input type="text" id="关键词物件1" placeholder="如：一只白猫" value="一只可爱的白猫">
+                </div>
+                <div class="form-group">
+                    <label>关键词物件2</label>
+                    <input type="text" id="关键词物件2" placeholder="如：一本书" value="一本打开的书">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>关键词物件3（可选）</label>
+                    <input type="text" id="关键词物件3可选" placeholder="可留空" value="">
+                </div>
+                <div class="form-group">
+                    <label>强调色
+                        <span class="color-preview" id="colorPreview" style="background:#002FA7;"></span>
+                    </label>
+                    <select id="强调色名称" onchange="updateColor()">
+                        <option value="克莱因蓝" data-hex="#002FA7" selected>克莱因蓝</option>
+                        <option value="爱马仕橙" data-hex="#FF7700">爱马仕橙</option>
+                        <option value="芥末黄" data-hex="#E3B02A">芥末黄</option>
+                        <option value="草莓红" data-hex="#E74C3C">草莓红</option>
+                        <option value="薄荷绿" data-hex="#A3E4D7">薄荷绿</option>
+                    </select>
+                    <input type="hidden" id="强调色HEX" value="#002FA7">
+                </div>
+            </div>
+            
+            <div class="form-row" style="margin-top: 15px;">
+                <div class="form-group" style="flex: 0 0 auto;">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" id="不要水印" checked style="width: 20px; height: 20px;">
+                        不要带水印
+                    </label>
+                </div>
+                <div class="form-group" style="flex: 1; display: flex; align-items: flex-end; justify-content: flex-end;">
+                    <button class="btn btn-primary" onclick="generateCoverImage()" style="background: #FF7700; margin: 0;" id="coverBtn">
+                        生成封面配图
+                    </button>
+                </div>
+            </div>
+            
+            <div class="cover-status" id="coverStatus" style="display: none; padding: 15px; background: #FFF7F0; border-radius: 10px; margin-top: 10px; font-size: 14px;">
+                <span id="coverStatusText">正在生成...</span>
+            </div>
+        </div>
+        
+        <!-- 封面文字 -->
+        <div class="card">
+            <div class="card-title">封面文字</div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>主标题</label>
+                    <input type="text" id="封面主标题" placeholder="封面大标题" value="AI时代的生活方式">
+                </div>
+                <div class="form-group">
+                    <label>副标题</label>
+                    <input type="text" id="封面副标题" placeholder="封面副标题" value="让科技融入日常">
+                </div>
+            </div>
+        </div>
+        
+        <!-- 内容页 -->
+        <div class="card">
+            <div class="card-title">内容页</div>
+            <div id="contentPages">
+                <!-- 动态添加内容页 -->
+            </div>
+            <button class="btn btn-secondary btn-small" onclick="addContentPage()" style="margin-top:20px;">+ 添加内容页</button>
+        </div>
+        
+        <!-- 操作按钮 -->
+        <div class="btn-group">
+            <button class="btn btn-secondary" onclick="saveJson()">保存为JSON</button>
+            <button class="btn btn-primary" onclick="renderMaterials()" style="background: #28C940;">渲染素材（HTML→PNG）</button>
+        </div>
+        
+        <div class="output-box" id="outputBox"></div>
+        
+        <p class="tip">
+            工作流程：① 输入选题点"AI生成文稿" → ② 填写配图变量点"生成封面配图" → ③ 点"渲染素材"生成PNG
+        </p>
+    </div>
+    
+    <script>
+        let contentPageCount = 0;
+        
+        /**
+         * 更新颜色预览
+         */
+        function updateColor() {
+            const select = document.getElementById('强调色名称');
+            const hex = select.options[select.selectedIndex].dataset.hex;
+            document.getElementById('强调色HEX').value = hex;
+            document.getElementById('colorPreview').style.background = hex;
+            document.documentElement.style.setProperty('--accent', hex);
+        }
+        
+        /**
+         * 添加内容页
+         */
+        function addContentPage() {
+            contentPageCount++;
+            const container = document.getElementById('contentPages');
+            
+            const pageHtml = `
+                <div class="content-page" id="page${contentPageCount}">
+                    <div class="page-header">
+                        <span class="page-num">内容页 ${contentPageCount}</span>
+                        <button class="btn btn-secondary btn-small" onclick="removePage(${contentPageCount})">删除</button>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>页面标题</label>
+                            <input type="text" class="pageTitle" placeholder="如：核心要点" value="核心要点">
+                        </div>
+                        <div class="form-group">
+                            <label>导航路径</label>
+                            <input type="text" class="navPath" placeholder="如：Notion / Content / 01" value="Notion / Content / 0${contentPageCount}">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>模块1标题</label>
+                            <input type="text" class="mod1Title" placeholder="模块标题" value="第一个要点">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><input type="text" class="mod1Item1" placeholder="内容1" value="这是第一条核心内容"></div>
+                        <div class="form-group"><input type="text" class="mod1Item2" placeholder="内容2" value="这是第二条核心内容"></div>
+                        <div class="form-group"><input type="text" class="mod1Item3" placeholder="内容3" value="这是第三条核心内容"></div>
+                    </div>
+                    
+                    <div class="form-row" style="margin-top:15px;">
+                        <div class="form-group">
+                            <label>模块2标题</label>
+                            <input type="text" class="mod2Title" placeholder="模块标题" value="第二个要点">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><input type="text" class="mod2Item1" placeholder="内容1" value="这是第一条核心内容"></div>
+                        <div class="form-group"><input type="text" class="mod2Item2" placeholder="内容2" value="这是第二条核心内容"></div>
+                        <div class="form-group"><input type="text" class="mod2Item3" placeholder="内容3" value="这是第三条核心内容"></div>
+                    </div>
+                </div>
+            `;
+            
+            container.insertAdjacentHTML('beforeend', pageHtml);
+        }
+        
+        /**
+         * 删除内容页
+         */
+        function removePage(num) {
+            const page = document.getElementById('page' + num);
+            if (page) page.remove();
+        }
+        
+        /**
+         * 收集表单数据
+         */
+        function collectData() {
+            const data = {
+                // 配图变量
+                "人物轮廓": document.getElementById('人物轮廓').value,
+                "人物动作": document.getElementById('人物动作').value,
+                "关键词物件1": document.getElementById('关键词物件1').value,
+                "关键词物件2": document.getElementById('关键词物件2').value,
+                "关键词物件3可选": document.getElementById('关键词物件3可选').value,
+                "强调色名称": document.getElementById('强调色名称').value,
+                "强调色HEX": document.getElementById('强调色HEX').value,
+                
+                // 封面文字
+                "封面主标题": document.getElementById('封面主标题').value,
+                "封面副标题": document.getElementById('封面副标题').value,
+                
+                // 内容页
+                "内容页": []
+            };
+            
+            // 收集所有内容页
+            const pages = document.querySelectorAll('.content-page');
+            pages.forEach((page, index) => {
+                const pageData = {
+                    "页面标题": page.querySelector('.pageTitle').value,
+                    "导航路径": page.querySelector('.navPath').value,
+                    "模块1标题": page.querySelector('.mod1Title').value,
+                    "模块1内容1": page.querySelector('.mod1Item1').value,
+                    "模块1内容2": page.querySelector('.mod1Item2').value,
+                    "模块1内容3": page.querySelector('.mod1Item3').value,
+                    "模块2标题": page.querySelector('.mod2Title').value,
+                    "模块2内容1": page.querySelector('.mod2Item1').value,
+                    "模块2内容2": page.querySelector('.mod2Item2').value,
+                    "模块2内容3": page.querySelector('.mod2Item3').value
+                };
+                data["内容页"].push(pageData);
+            });
+            
+            return data;
+        }
+        
+        /**
+         * 保存为JSON（下载）
+         */
+        function saveJson() {
+            const data = collectData();
+            const json = JSON.stringify(data, null, 2);
+            
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '当前任务.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showOutput('已保存为 当前任务.json\n请将文件放到脚本同目录下');
+        }
+        
+        /**
+         * 打开输出目录
+         */
+        async function openOutputFolder() {
+            try {
+                await fetch('/api/open-output', { method: 'POST' });
+            } catch (e) {
+                // 静默失败
+            }
+        }
+        
+        /**
+         * 显示输出
+         */
+        function showOutput(text) {
+            const box = document.getElementById('outputBox');
+            box.textContent = text;
+            box.classList.add('show');
+        }
+        
+        /**
+         * AI生成文稿（只生成文字，不生成配图）
+         */
+        async function generateWithAI() {
+            const topic = document.getElementById('aiTopic').value.trim();
+            if (!topic) {
+                alert('请先输入选题！');
+                return;
+            }
+            
+            const statusDiv = document.getElementById('aiStatus');
+            const statusText = document.getElementById('aiStatusText');
+            const btn = document.getElementById('aiBtn');
+            
+            statusDiv.style.display = 'block';
+            statusText.innerHTML = '<strong>🚀 正在生成文稿...</strong><br>DeepSeek AI 写稿中，请稍等约10秒...';
+            btn.disabled = true;
+            btn.innerText = '生成中...';
+            
+            try {
+                const resp = await fetch('/api/generate-content', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic: topic })
+                });
+                const result = await resp.json();
+                
+                if (result.success) {
+                    if (result.task_data) {
+                        fillFormWithData(result.task_data);
+                    }
+                    statusText.innerHTML = `
+                        <strong style="color: #28C940;">✅ 文稿生成完成！</strong><br><br>
+                        已自动填充封面标题和内容页。<br>
+                        接下来请：填写配图变量 → 点击"生成封面配图"
+                        <br><br>
+                        <button class="btn btn-secondary btn-small" onclick="document.getElementById('aiStatus').style.display='none';">
+                            关闭
+                        </button>
+                    `;
+                } else {
+                    statusText.innerHTML = `<strong style="color:#E74C3C;">❌ 生成失败</strong><br>${result.error || '未知错误'}`;
+                }
+            } catch (e) {
+                statusText.innerHTML = `
+                    <strong style="color:#E74C3C;">⚠️ 无法连接服务器</strong><br><br>
+                    请先启动本地服务器：<br>
+                    <code style="background:#1A1A1A; color:#A3E4D7; padding:10px 15px; border-radius:8px; display:block; margin:10px 0; font-size:13px;">
+                    cd "E:\\红书素材\\测试素材"<br>
+                    python 服务器.py
+                    </code>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'AI生成文稿';
+            }
+        }
+        
+        /**
+         * 生成封面配图（只调用即梦）
+         */
+        async function generateCoverImage() {
+            const statusDiv = document.getElementById('coverStatus');
+            const statusText = document.getElementById('coverStatusText');
+            const btn = document.getElementById('coverBtn');
+            
+            // 收集配图变量
+            const coverData = {
+                "人物轮廓": document.getElementById('人物轮廓').value,
+                "人物动作": document.getElementById('人物动作').value,
+                "关键词物件1": document.getElementById('关键词物件1').value,
+                "关键词物件2": document.getElementById('关键词物件2').value,
+                "关键词物件3可选": document.getElementById('关键词物件3可选').value,
+                "强调色名称": document.getElementById('强调色名称').value,
+                "强调色HEX": document.getElementById('强调色HEX').value,
+                "不要水印": document.getElementById('不要水印').checked
+            };
+            
+            statusDiv.style.display = 'block';
+            statusText.innerHTML = '<strong>🎨 正在生成封面配图...</strong><br>即梦AI 生成中，请稍等约15秒...';
+            btn.disabled = true;
+            btn.innerText = '生成中...';
+            
+            try {
+                const resp = await fetch('/api/generate-cover', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(coverData)
+                });
+                const result = await resp.json();
+                
+                if (result.success) {
+                    statusText.innerHTML = `
+                        <strong style="color: #28C940;">✅ 封面配图生成完成！</strong><br><br>
+                        已保存到 covers/Generated_image.png<br>
+                        接下来请：点击"渲染素材"生成PNG
+                        <br><br>
+                        <button class="btn btn-secondary btn-small" onclick="document.getElementById('coverStatus').style.display='none';">
+                            关闭
+                        </button>
+                    `;
+                } else {
+                    statusText.innerHTML = `<strong style="color:#E74C3C;">❌ 生成失败</strong><br>${result.error || '未知错误'}`;
+                }
+            } catch (e) {
+                statusText.innerHTML = `<strong style="color:#E74C3C;">⚠️ 无法连接服务器</strong><br>请先启动本地服务器`;
+            } finally {
+                btn.disabled = false;
+                btn.innerText = '生成封面配图';
+            }
+        }
+        
+        /**
+         * 渲染素材（HTML → PNG）
+         */
+        async function renderMaterials() {
+            const data = collectData();
+            const outputBox = document.getElementById('outputBox');
+            
+            outputBox.textContent = '🖼️ 正在渲染素材...\nHTML → PNG 转换中，请稍等...';
+            outputBox.classList.add('show');
+            
+            try {
+                const resp = await fetch('/api/render', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await resp.json();
+                
+                if (result.success) {
+                    outputBox.textContent = `✅ 渲染完成！\n\n输出文件：\n${result.output_files.map(f => '• ' + f).join('\n')}`;
+                    openOutputFolder();
+                } else {
+                    outputBox.textContent = `❌ 渲染失败\n\n${result.error || '未知错误'}`;
+                }
+            } catch (e) {
+                outputBox.textContent = `⚠️ 无法连接服务器\n请先启动本地服务器：\ncd "E:\\红书素材\\测试素材"\npython 服务器.py`;
+            }
+        }
+        
+        /**
+         * 加载AI生成的文稿
+         */
+        function loadGeneratedContent() {
+            // 提示用户手动粘贴JSON
+            const jsonStr = prompt('请粘贴"当前任务.json"文件的内容（可用记事本打开后全选复制）：');
+            if (!jsonStr) return;
+            
+            try {
+                const data = JSON.parse(jsonStr);
+                fillFormWithData(data);
+                document.getElementById('aiStatus').style.display = 'none';
+                alert('文稿已加载到表单！');
+            } catch (e) {
+                alert('JSON解析失败，请检查格式是否正确');
+            }
+        }
+        
+        /**
+         * 用数据填充表单
+         */
+        function fillFormWithData(data) {
+            // 填充配图变量
+            if (data['人物轮廓']) document.getElementById('人物轮廓').value = data['人物轮廓'];
+            if (data['人物动作']) document.getElementById('人物动作').value = data['人物动作'];
+            if (data['关键词物件1']) document.getElementById('关键词物件1').value = data['关键词物件1'];
+            if (data['关键词物件2']) document.getElementById('关键词物件2').value = data['关键词物件2'];
+            if (data['关键词物件3可选']) document.getElementById('关键词物件3可选').value = data['关键词物件3可选'];
+            
+            // 填充强调色
+            if (data['强调色名称']) {
+                const select = document.getElementById('强调色名称');
+                for (let i = 0; i < select.options.length; i++) {
+                    if (select.options[i].value === data['强调色名称']) {
+                        select.selectedIndex = i;
+                        updateColor();
+                        break;
+                    }
+                }
+            }
+            
+            // 填充封面文字
+            if (data['封面主标题']) document.getElementById('封面主标题').value = data['封面主标题'];
+            if (data['封面副标题']) document.getElementById('封面副标题').value = data['封面副标题'];
+            
+            // 清空并重新创建内容页
+            const container = document.getElementById('contentPages');
+            container.innerHTML = '';
+            contentPageCount = 0;
+            
+            const pages = data['内容页'] || [];
+            pages.forEach((pageData, index) => {
+                addContentPage();
+                const pageEl = document.getElementById('page' + (index + 1));
+                if (pageEl) {
+                    if (pageData['页面标题']) pageEl.querySelector('.pageTitle').value = pageData['页面标题'];
+                    if (pageData['导航路径']) pageEl.querySelector('.navPath').value = pageData['导航路径'];
+                    if (pageData['模块1标题']) pageEl.querySelector('.mod1Title').value = pageData['模块1标题'];
+                    if (pageData['模块1内容1']) pageEl.querySelector('.mod1Item1').value = pageData['模块1内容1'];
+                    if (pageData['模块1内容2']) pageEl.querySelector('.mod1Item2').value = pageData['模块1内容2'];
+                    if (pageData['模块1内容3']) pageEl.querySelector('.mod1Item3').value = pageData['模块1内容3'];
+                    if (pageData['模块2标题']) pageEl.querySelector('.mod2Title').value = pageData['模块2标题'];
+                    if (pageData['模块2内容1']) pageEl.querySelector('.mod2Item1').value = pageData['模块2内容1'];
+                    if (pageData['模块2内容2']) pageEl.querySelector('.mod2Item2').value = pageData['模块2内容2'];
+                    if (pageData['模块2内容3']) pageEl.querySelector('.mod2Item3').value = pageData['模块2内容3'];
+                }
+            });
+            
+            // 如果没有内容页，添加一个默认的
+            if (pages.length === 0) {
+                addContentPage();
+            }
+        }
+        
+        // 初始化：添加一个默认内容页
+        addContentPage();
+    </script>
+</body>
+</html>

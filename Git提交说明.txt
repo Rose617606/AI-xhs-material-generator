@@ -1,0 +1,103 @@
+===============================================
+Git提交准备清单
+===============================================
+
+【提交前检查】
+
+✅ 必须提交的文件：
+   - 所有 .py 文件（服务器.py、生成素材.py等）
+   - 所有 .html 文件
+   - 所有 .json 配置文件（变量填写示例.json、config.example.json等）
+   - requirements.txt
+   - README.md
+   - .gitignore
+   - .env.example（配置模板）
+   - 启动服务器.bat
+   - 启动说明.txt
+   - covers/.gitkeep
+   - output/.gitkeep
+
+❌ 不要提交的文件：
+   - .env（包含真实API密钥）
+   - venv/（虚拟环境）
+   - __pycache__/（Python缓存）
+   - 当前任务.json（运行时数据）
+   - config.json（本地配置，包含你自己的端点ID；仓库只提交config.example.json）
+   - covers/Generated_image.png（生成的图片）
+   - output/*.png（输出文件）
+
+【首次提交步骤】
+
+1. 初始化Git仓库
+   git init
+
+2. 添加远程仓库
+   git remote add origin <你的仓库地址>
+
+3. 检查.gitignore是否生效
+   git status
+   （确保.env和venv不在列表中）
+
+4. 添加所有文件
+   git add .
+
+5. 提交
+   git commit -m "feat: 小红书素材自动生成器初始版本"
+
+6. 推送到远程
+   git push -u origin main
+   （或 git push -u origin master，取决于你的分支名）
+
+【后续更新步骤】
+
+1. 查看修改
+   git status
+
+2. 添加修改的文件
+   git add .
+
+3. 提交
+   git commit -m "描述你的修改"
+
+4. 推送
+   git push
+
+【常用提交信息示例】
+
+feat: 新增Web界面
+fix: 修复端口占用问题
+docs: 更新README文档
+refactor: 重构生成逻辑
+style: 优化界面样式
+perf: 提升渲染性能
+
+【克隆后的使用者需要做什么】
+
+1. 克隆仓库
+   git clone <仓库地址>
+   cd <项目目录>
+
+2. 创建虚拟环境并安装依赖
+   python -m venv venv
+   .\venv\Scripts\activate
+   pip install -r requirements.txt
+   python -m playwright install chromium
+
+3. 配置API密钥
+   复制 .env.example 为 .env
+   填入真实的 API 密钥
+
+4. 配置端点ID
+   复制 config.example.json 为 config.json，然后编辑 config.json
+   填入火山方舟的端点ID
+
+5. 启动服务器
+   双击 启动服务器.bat
+   或运行: python 服务器.py
+
+【注意事项】
+
+⚠️ 绝对不要提交.env文件到公开仓库
+⚠️ 公开仓库建议不要提交config.json，避免暴露个人端点ID；提交config.example.json即可
+⚠️ API密钥必须保存在.env中，不要写在代码里
+⚠️ 推送前务必检查git status，确保没有敏感文件

@@ -1,0 +1,6 @@
+playwright
+volcengine-python-sdk
+Pillow
+requests
+flask
+flask-cors

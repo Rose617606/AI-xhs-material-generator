@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        :root {
+            /* Noritake：极简留白 + 线条感 + 少量柔和点缀（避免纯黑白死板） */
+            --bg: #FFFFFF;
+            --ink: #1A1A1A;
+            --muted: rgba(26,26,26,0.55);
+            --accent: #A3E4D7; /* 淡马卡龙点缀（可被脚本覆盖） */
+
+            --font: "STYuanti-SC-Bold", "YouYuan", "幼圆", "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            width: 1242px;
+            height: 1660px;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: var(--font);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 主体插画：彩色背景下铺满全屏 */
+        .illustration {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('./covers/Generated_image.png');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center center;
+            z-index: 1;
+        }
+
+        /* 标题：克制、轻、留白 */
+        .text-area {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 190px;
+            text-align: center;
+            padding: 0 120px;
+        }
+        .main-title {
+            font-size: 72px;
+            font-weight: 900;
+            -webkit-text-stroke: 2px var(--ink);
+            text-shadow: 6px 6px 0 rgba(0,0,0,0.05);
+            letter-spacing: 4px;
+            line-height: 1.35;
+            margin-bottom: 18px;
+        }
+        .sub-title {
+            font-size: 28px;
+            font-weight: 700;
+            text-shadow: 4px 4px 0 rgba(0,0,0,0.05);
+            letter-spacing: 3px;
+            color: var(--muted);
+        }
+
+        /* 角标：Notion 图标风格（转角变圆） */
+        .badge {
+            position: absolute;
+            right: 80px;
+            bottom: 80px;
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--ink);
+            background: #FFFFFF;
+            border: 5px solid var(--ink);
+            border-radius: 50px;
+            padding: 10px 30px;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 6px 6px 0 rgba(0,0,0,0.05);
+        }
+        .badge::before {
+            display: none;
+        }
+
+        /* 左上角标识：同步角标风格 */
+        .corner-mark {
+            position: absolute;
+            left: 80px;
+            top: 80px;
+            z-index: 10;
+        }
+        .corner-mark span {
+            display: inline-block;
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--ink);
+            background: #FFFFFF;
+            border: 5px solid var(--ink);
+            border-radius: 50px;
+            padding: 10px 30px;
+            letter-spacing: 1px;
+            box-shadow: 6px 6px 0 rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="corner-mark"><span id="cornerText">让AI贴近生活</span></div>
+
+    <div class="illustration"></div>
+
+    <div class="text-area">
+        <div class="main-title" id="mainTitle">这里是主标题</div>
+        <div class="sub-title" id="subTitle">这里是副标题</div>
+    </div>
+
+    <div class="badge">ai小达人</div>
+</body>
+</html>
